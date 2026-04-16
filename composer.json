@@ -1,7 +1,7 @@
 {
     "name": "stpigh/additional-mailaddresses",
     "description": "Additional E-Mail Addresses  for Shopware 6",
-    "version": "1.0.0",
+    "version": "2.0.2",
     "type": "shopware-platform-plugin",
     "license": "proprietary",
     "authors": [
@@ -18,7 +18,7 @@
         }
     },
     "extra": {
-        "shopware-plugin-class": "StPiGhAdditionalMailAddresses",
+        "shopware-plugin-class": "StPiGh\\AdditionalMailAddresses\\StPiGhAdditionalMailAddresses",
         "plugin-icon": "src/Resources/config/plugin.png",
         "copyright": "(c) by Stefan Pilz Ltd.",
         "label": {
@@ -43,8 +43,8 @@
         }
     },
     "require": {
-        "php": "^8.1 || ^8.2",
-        "shopware/core": "~6.5.2",
-        "shopware/storefront": "~6.5.2"
+        "php": "^8.2 || ^8.3",
+        "shopware/core": "~6.7.0",
+        "shopware/storefront": "~6.7.0"
     }
 }

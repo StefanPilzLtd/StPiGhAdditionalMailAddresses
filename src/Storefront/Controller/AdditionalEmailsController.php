@@ -9,45 +9,46 @@ declare(strict_types=1);
 
 namespace StPiGh\AdditionalMailAddresses\Storefront\Controller;
 
-
 use Shopware\Core\Checkout\Customer\CustomerEntity;
-use Shopware\Core\Framework\Adapter\Translation\AbstractTranslator;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Shopware\Core\PlatformRequest;
 use Shopware\Storefront\Controller\StorefrontController;
+use Shopware\Storefront\Framework\Routing\StorefrontRouteScope;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 
-/**
- * @Route(defaults={"_routeScope"={"storefront"}})
- */
+#[Route(defaults: [PlatformRequest::ATTRIBUTE_ROUTE_SCOPE => [StorefrontRouteScope::ID]])]
 class AdditionalEmailsController extends StorefrontController
 {
-    private Context $context;
-
     public function __construct(
         #[Autowire(service: 'customer.repository')] private readonly EntityRepository $customerRepository,
-        #[Autowire(service: 'translator')] private readonly AbstractTranslator  $translator
+        #[Autowire(service: 'translator')] private readonly TranslatorInterface $translator
     )
     {
-        $this->context = Context::createDefaultContext();
     }
 
-    #[Route(path: '/account/additional-emails', name: 'frontend.account.stpi.additional_emails.page', options: ["scope" => "storefront"], methods: ['GET'])]
-    public function additionalEmails(Request $request): Response
+    #[Route(
+        path: '/account/additional-emails',
+        name: 'frontend.account.stpi.additional_emails.page',
+        defaults: [PlatformRequest::ATTRIBUTE_LOGIN_REQUIRED => true],
+        methods: ['GET']
+    )]
+    public function additionalEmails(Request $request, SalesChannelContext $salesChannelContext): Response
     {
-        /** @var CustomerEntity $userD */
-        $userD = $request->attributes->get('sw-sales-channel-context')->getCustomer();
+        $customer = $salesChannelContext->getCustomer();
 
-        if(!$userD){
-            $this->addFlash(self::DANGER,$this->translator->trans('StPiGhAdditionalMailAddresses.messages.login'));
+        if (!$customer) {
+            $this->addFlash(self::DANGER, $this->translator->trans('StPiGhAdditionalMailAddresses.messages.login'));
             return $this->redirectToRoute('frontend.account.login.page');
         }
 
-        $customFields = $userD->getCustomFields();
+        $customFields = $customer->getCustomFields();
         $additionalEmails = [];
         for ($i = 0; $i <= 2; $i++) {
             $additionalEmails[$i] = [
@@ -63,18 +64,22 @@ class AdditionalEmailsController extends StorefrontController
         ]);
     }
 
-    #[Route(path: '/account/additional-emails/save', name: 'frontend.stpi.additional_emails.save', methods: ['POST'])]
-    public function saveAdditionalEmails(Request $request): Response
+    #[Route(
+        path: '/account/additional-emails/save',
+        name: 'frontend.stpi.additional_emails.save',
+        defaults: [PlatformRequest::ATTRIBUTE_LOGIN_REQUIRED => true],
+        methods: ['POST']
+    )]
+    public function saveAdditionalEmails(Request $request, SalesChannelContext $salesChannelContext): Response
     {
-        /** @var CustomerEntity $userD */
-        $userD = $request->attributes->get('sw-sales-channel-context')->getCustomer();
+        $customer = $salesChannelContext->getCustomer();
 
-        if(!$userD){
-            $this->addFlash(self::DANGER,$this->translator->trans('StPiGhAdditionalMailAddresses.messages.login'));
+        if (!$customer) {
+            $this->addFlash(self::DANGER, $this->translator->trans('StPiGhAdditionalMailAddresses.messages.login'));
             return $this->redirectToRoute('frontend.account.login.page');
         }
 
-        $customFields = $userD->getCustomFields() ?? [];
+        $customFields = $customer->getCustomFields() ?? [];
         $additionalEmails = array();
         $i = 0;
         foreach ($request->request->all() as $key => $additionalEmail)
@@ -97,12 +102,12 @@ class AdditionalEmailsController extends StorefrontController
             $i++;
         }
 
+        $context = Context::createDefaultContext();
         $data = [
-            'id' => $userD->getId(),
+            'id' => $customer->getId(),
             'customFields' => array_merge($customFields, $additionalEmails)
-
         ];
-        $entityWrittenContainerEvent = $this->customerRepository->update([$data], $this->context);
+        $entityWrittenContainerEvent = $this->customerRepository->update([$data], $context);
 
         if(!empty($entityWrittenContainerEvent->getErrors())){
             $this->addFlash(self::DANGER,$this->translator->trans('StPiGhAdditionalMailAddresses.messages.saveAdditionalEmails.danger'));
@@ -110,9 +115,6 @@ class AdditionalEmailsController extends StorefrontController
             $this->addFlash(self::SUCCESS,$this->translator->trans('StPiGhAdditionalMailAddresses.messages.saveAdditionalEmails.success'));
         }
 
-
         return $this->redirectToRoute('frontend.account.stpi.additional_emails.page');
     }
-
-
 }

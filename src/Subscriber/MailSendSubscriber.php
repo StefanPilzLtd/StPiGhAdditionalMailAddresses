@@ -11,6 +11,7 @@ namespace StPiGh\AdditionalMailAddresses\Subscriber;
 
 
 use Shopware\Core\Checkout\Cart\Event\CheckoutOrderPlacedEvent;
+use Shopware\Core\Content\Mail\Service\MailAttachmentsConfig;
 use Shopware\Core\Content\MailTemplate\Service\Event\MailBeforeSentEvent;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -48,16 +49,15 @@ class MailSendSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $orderId = $message->getMailAttachmentsConfig()?->getOrderId() ?? false;
+        $data = $event->getData();
+        $attachmentsConfig = $data['attachmentsConfig'] ?? null;
+        $orderId = $attachmentsConfig instanceof MailAttachmentsConfig ? $attachmentsConfig->getOrderId() : null;
+
         if (!$orderId) {
             return;
         }
 
         $customerCustomFields = $this->orderCustomerService->getCustomerCustomFieldsByOrderId($orderId);
-        $mailAtt = $event->getContext()->getExtension('mail-attachments');
-        if ($mailAtt) {
-            $documentType = $this->getDocumentType($mailAtt->getDocumentIds());
-        }
         $additionalRecipients = [];
 
         if (str_starts_with($eventName, 'state_enter.order_delivery.state.')) {
@@ -109,16 +109,10 @@ class MailSendSubscriber implements EventSubscriberInterface
         return $return;
     }
 
-    private function getEventName(MailBeforeSentEvent $event)
+    private function getEventName(MailBeforeSentEvent $event): ?string
     {
         $logData = $event->getLogData();
 
-        return $logData['eventName'];
-    }
-
-    // next Version
-    private function getDocumentType(array $getDocumentIds)
-    {
-        return '';
+        return $logData['eventName'] ?? null;
     }
 }

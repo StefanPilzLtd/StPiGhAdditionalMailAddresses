@@ -1,4 +1,7 @@
 
+# 2.1.0
+- Added support for PHP 8.4 and PHP 8.5 – composer constraint widened to `^8.2 || ^8.3 || ^8.4 || ^8.5`
+
 # 2.0.2
 - Fixed separator line placement in admin – now targets the outer sw-inherit-wrapper (class `sw-form-field-renderer-field__<name>`) so the line sits above the label instead of between label and input
 

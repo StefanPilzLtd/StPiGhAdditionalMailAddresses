@@ -1,0 +1,34 @@
+/*
+ * Administration styling for StPiGh Additional Mail Addresses
+ * Visual grouping of the three e-mail address blocks in the customer custom fields card.
+ *
+ * Shopware wraps every custom field in a sw-inherit-wrapper with the class
+ * "sw-form-field-renderer-field__<fieldName>" that contains BOTH the label and the input.
+ * We use this class to apply clean spacing that always sits above the label, never between
+ * the label and its input field.
+ */
+
+$stpi-group-gap: 36px;
+$stpi-field-gap: 8px;
+$stpi-checkbox-indent: 20px;
+
+// Base rhythm between every field of our set
+[class*="sw-form-field-renderer-field__stpi_additional_mailaddresses_mail_"] {
+    margin-top: $stpi-field-gap;
+    margin-bottom: $stpi-field-gap;
+}
+
+// Start of a new e-mail group (address 2 and address 3) – generous separation above the label
+.sw-form-field-renderer-field__stpi_additional_mailaddresses_mail_1,
+.sw-form-field-renderer-field__stpi_additional_mailaddresses_mail_2 {
+    margin-top: $stpi-group-gap;
+    padding-top: $stpi-group-gap * 0.6;
+    border-top: 1px solid #e0e6eb;
+}
+
+// Slight indent for the status checkboxes so they visually belong to the e-mail above
+[class*="sw-form-field-renderer-field__stpi_additional_mailaddresses_mail_"][class*="_payment_status"],
+[class*="sw-form-field-renderer-field__stpi_additional_mailaddresses_mail_"][class*="_order_status"],
+[class*="sw-form-field-renderer-field__stpi_additional_mailaddresses_mail_"][class*="_delivery_status"] {
+    padding-left: $stpi-checkbox-indent;
+}

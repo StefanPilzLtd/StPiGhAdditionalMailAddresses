@@ -1,7 +1,7 @@
 {
     "name": "stpigh/additional-mailaddresses",
     "description": "Additional E-Mail Addresses  for Shopware 6",
-    "version": "2.0.2",
+    "version": "2.1.0",
     "type": "shopware-platform-plugin",
     "license": "proprietary",
     "authors": [
@@ -43,7 +43,7 @@
         }
     },
     "require": {
-        "php": "^8.2 || ^8.3",
+        "php": "^8.2 || ^8.3 || ^8.4 || ^8.5",
         "shopware/core": "~6.7.0",
         "shopware/storefront": "~6.7.0"
     }

@@ -1,4 +1,7 @@
 
+# 2.1.0
+- Unterstützung für PHP 8.4 und PHP 8.5 ergänzt – Composer-Constraint auf `^8.2 || ^8.3 || ^8.4 || ^8.5` erweitert
+
 # 2.0.2
 - Trennlinien-Position im Admin korrigiert – zielt jetzt auf den äußeren sw-inherit-wrapper (Klasse `sw-form-field-renderer-field__<name>`), sodass die Linie oberhalb des Labels sitzt und nicht mehr zwischen Label und Eingabefeld
 

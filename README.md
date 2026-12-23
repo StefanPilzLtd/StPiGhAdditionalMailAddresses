@@ -67,4 +67,4 @@ Before using this plugin, please read and agree to our [End-User License Agreeme
 
 ## About the Author
 
-This plugin is developed and maintained by Stefan Pilz Ltd. (https://stefanpilz.ltd/).
+This plugin is developed and maintained by Stefan Pilz Ltd. (https://stefanpilz.ltd/). See the [English Shopware development overview](https://stefanpilz.ltd/en/) for extensions and ongoing support.
